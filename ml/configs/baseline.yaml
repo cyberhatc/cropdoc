@@ -1,0 +1,24 @@
+stage1:
+  name: warmup
+  epochs: 3
+  lr: 1e-3
+  freeze_backbone: true
+
+stage2:
+  name: finetune
+  epochs: 20
+  lr: 1e-4
+  unfreeze_backbone: true
+
+stage3:
+  name: domain_adaptation
+  epochs: 20
+  lr: 1e-5
+
+training:
+  backbone: mobilenetv3_large
+  batch_size: 32
+  mixed_precision: true
+  early_stopping: true
+  seed: 42
+  epochs_total: 60

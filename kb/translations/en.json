@@ -1,0 +1,43 @@
+{
+  "en": {
+    "home_title": "CropDoc",
+    "scan_plant": "Scan Plant",
+    "upload_gallery": "Upload from gallery",
+    "my_history": "My History",
+    "crop_guide": "Crop Guide",
+    "analysing": "Analysing leaf…",
+    "confidence": "Confidence",
+    "could_also_be": "Could also be…",
+    "not_sure": "I'm not sure",
+    "read_aloud": "Read aloud",
+    "save": "Save",
+    "disclaimer": "This is an AI-assisted suggestion, not a guaranteed diagnosis. For serious cases consult a local agriculture expert."
+  },
+  "hi": {
+    "home_title": "क्रॉपडॉक",
+    "scan_plant": "पौधा स्कैन करें",
+    "upload_gallery": "गैलरी से अपलोड करें",
+    "my_history": "मेरी इतिहास",
+    "crop_guide": "कृषि मार्गदर्श",
+    "analysing": "पत्ती का विश्लेषण हो रहा है…",
+    "confidence": "विश्वास",
+    "could_also_be": "इसका शायद हो सकता है…",
+    "not_sure": "मैं नहीं जानता",
+    "read_aloud": "ज़ोर से पढ़ें",
+    "save": "सहेजें",
+    "disclaimer": "यह एक एआई-सहायक सुझाव है, यह गारंटीड निदान नहीं है। गंभीर मामलों में किसान विशेषज्ञ से परामर्श करें।"
+  },
+  "kn": {
+    "home_title": "ಕ್ರಾಪ್ಡೋ",
+    "scan_plant": "ಸಸ್ಯ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+    "upload_gallery": "ಗ್ಯಾಲರಿಯಿಂದ ಅಪ್ಲೋಡ್ ಮಾಡಿ",
+    "my_history": "ನನ್ನ ಇತಿಹಾಸ",
+    "crop_guide": "ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ",
+    "analysing": "ಎಲೆಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+    "confidence": "ವಿಶ್ವಾಸ",
+    "could_also_be": "ಇದು ಇರಬಹುದು…",
+    "not_sure": "ನನಗೆ ಖಚಿತವಿಲ್ಲ",
+    "read_aloud": "ಓದಿ",
+    "disclaimer": "ಇದು ಎಐ-ಸಹಾಯಕ ಸಲಹೆ, ಇದು ಖಾತ್ರಿಯ ನಿರ್ಧಾರಣೆ ಅಲ್ಲ. ತೀವ್ರ (serious) ಕೇಸುಗಳಲ್ಲಿ ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಶೇಷಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  }
+}

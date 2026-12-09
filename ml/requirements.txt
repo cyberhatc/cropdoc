@@ -1,0 +1,15 @@
+# ML pipeline
+timm
+torch
+torchvision
+tflite-runtime
+numpy
+opencv-python-headless
+scikit-learn
+matplotlib
+pandas
+pyyaml
+jupyter
+wandb
+seaborn
+albumentations

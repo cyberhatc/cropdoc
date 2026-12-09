@@ -1,0 +1,21 @@
+# CropDoc — Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+
+# Flutter/Android build artifacts
+**/build/
+*.keystore
+*.jks
+

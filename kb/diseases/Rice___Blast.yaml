@@ -1,0 +1,34 @@
+id: Rice___Blast
+crop: Rice
+disease_name: Blast
+type: fungal
+severity_default: high
+symptoms:
+  - Small white/gray lesions on leaves that expand and kill tissue
+  - Lesions may coalesce; can cause significant yield loss
+cause_and_spread: >
+  Spreads by splashing water/rain and wind; favored by warm, humid, wet conditions.
+look_alikes:
+  - Rice___Healthy
+immediate_actions:
+  - Remove and destroy infected plant debris (do not compost)
+  - Avoid overhead irrigation; water at the base
+organic_options:
+  - ...
+chemical_options:
+  - active_ingredient: ...
+    note: "Follow the product label for dose and interval. Use gloves/mask."
+    pre_harvest_interval: "see label"
+prevention:
+  - Use resistant varieties
+  - Crop rotation / clean seed
+when_to_seek_expert: "If more than ~25% of plants affected or spreading fast."
+sources:
+  - name: ...
+    url: ...
+last_reviewed: "TODO"
+reviewed_by: "TODO: expert review"
+translations:
+  en: ...
+  hi: ...
+  kn: ...

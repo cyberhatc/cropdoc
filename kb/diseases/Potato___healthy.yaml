@@ -1,0 +1,21 @@
+id: Potato___healthy
+crop: Potato
+disease_name: Healthy
+type: healthy
+severity_default: low
+symptoms: []
+cause_and_spread: >
+  No disease detected.
+look_alikes: []
+immediate_actions: []
+organic_options: []
+chemical_options: []
+prevention: []
+when_to_seek_expert: ""
+sources: []
+last_reviewed: "TODO"
+reviewed_by: "TODO: expert review"
+translations:
+  en: ...
+  hi: ...
+  kn: ...

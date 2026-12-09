@@ -1,0 +1,33 @@
+id: Mango___Anthracnose
+crop: Mango
+disease_name: Anthracnose
+type: fungal
+severity_default: medium
+symptoms:
+  - Dark sunken lesions on leaves, flowers, and fruit; fruit may rot
+cause_and_spread: >
+  Favored by warm humid conditions; spreads via rain splash.
+look_alikes:
+  - Mango___healthy
+immediate_actions:
+  - Remove and destroy infected parts (do not compost)
+  - Avoid overhead watering; water at the base in the morning
+organic_options:
+  - ...
+chemical_options:
+  - active_ingredient: ...
+    note: "Follow the product label for dose and interval. Use gloves/mask."
+    pre_harvest_interval: "see label"
+prevention:
+  - Use resistant varieties
+  - Remove infected fruit/flowers; cultural practices
+when_to_seek_expert: "If more than ~25% of plants affected or spreading fast."
+sources:
+  - name: ...
+    url: ...
+last_reviewed: "TODO"
+reviewed_by: "TODO: expert review"
+translations:
+  en: ...
+  hi: ...
+  kn: ...

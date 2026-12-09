@@ -1,0 +1,46 @@
+id: Tomato___Late_blight
+crop: Tomato
+disease_name: Late blight
+type: fungal  # fungal | bacterial | viral | pest | nutrient | abiotic | healthy
+
+severity_default: high
+symptoms:
+  - Water-soaked dark patches on leaves that turn brown
+  - White fuzzy growth under leaves in humid weather
+  - Firm brown rot on fruit
+
+cause_and_spread: >
+  Spreads by wind/rain splash in cool, humid weather.
+
+look_alikes:
+  - Tomato___Early_blight
+
+immediate_actions:
+  - Remove and destroy infected plants/leaves (do not compost)
+  - Avoid overhead watering; water at the base in the morning
+
+organic_options:
+  - ...
+
+chemical_options:
+  - active_ingredient: ...
+    note: "Follow the product label for dose and interval. Use gloves/mask."
+    pre_harvest_interval: "see label"
+
+prevention:
+  - Use resistant varieties
+  - Crop rotation (2-3 years)
+
+when_to_seek_expert: "If more than ~25% of plants affected or spreading fast."
+
+sources:
+  - name: ...
+    url: ...
+
+last_reviewed: "TODO"
+reviewed_by: "TODO: expert review"
+
+translations:
+  en: ...
+  hi: ...
+  kn: ...

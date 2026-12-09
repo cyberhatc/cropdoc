@@ -1,0 +1,102 @@
+{
+  "version": "0.1.0",
+  "label_map": {
+    "Tomato___Late_blight": {
+      "crop": "Tomato",
+      "disease": "Late blight",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Tomato___Early_blight": {
+      "crop": "Tomato",
+      "disease": "Early blight",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Tomato___Bacterial_spot": {
+      "crop": "Tomato",
+      "disease": "Bacterial spot",
+      "type": "bacterial",
+      "source": "PlantVillage"
+    },
+    "Tomato___healthy": {
+      "crop": "Tomato",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Potato___Late_blight": {
+      "crop": "Potato",
+      "disease": "Late blight",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Potato___healthy": {
+      "crop": "Potato",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Wheat___Rust": {
+      "crop": "Wheat",
+      "disease": "Rust",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Wheat___healthy": {
+      "crop": "Wheat",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Rice___Blast": {
+      "crop": "Rice",
+      "disease": "Blast",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Rice___healthy": {
+      "crop": "Rice",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Maize___Healthy": {
+      "crop": "Maize",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Apple___Apple_scab": {
+      "crop": "Apple",
+      "disease": "Apple scab",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Apple___healthy": {
+      "crop": "Apple",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    },
+    "Mango___Anthracnose": {
+      "crop": "Mango",
+      "disease": "Anthracnose",
+      "type": "fungal",
+      "source": "PlantVillage"
+    },
+    "Mango___healthy": {
+      "crop": "Mango",
+      "disease": "Healthy",
+      "type": "healthy",
+      "source": "PlantVillage"
+    }
+  },
+  "unknown_label": "Unknown",
+  "unknown_class": {
+    "crop": null,
+    "disease": "Unknown",
+    "type": "unknown",
+    "source": "none"
+  }
+}

@@ -1,0 +1,19 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+pydantic
+pytest
+httpx
+sqlalchemy
+psycopg2-binary
+alembic
+# ML / inference
+onnxruntime
+onnx
+numpy
+opencv-python-headless
+scikit-learn
+matplotlib
+pandas
+pyyaml

@@ -1,0 +1,33 @@
+id: Wheat___Rust
+crop: Wheat
+disease_name: Rust
+type: fungal
+severity_default: medium
+symptoms:
+  - Small orange-brown pustules on leaves, starting on lower surfaces
+cause_and_spread: >
+  Spreads by wind/rain splash; favors warm humid conditions.
+look_alikes:
+  - Wheat___Healthy
+immediate_actions:
+  - Remove and destroy infected leaves (do not compost)
+  - Avoid overhead watering; water at the base in the morning
+organic_options:
+  - ...
+chemical_options:
+  - active_ingredient: ...
+    note: "Follow the product label for dose and interval. Use gloves/mask."
+    pre_harvest_interval: "see label"
+prevention:
+  - Use resistant varieties
+  - Crop rotation (2-3 years)
+when_to_seek_expert: "If more than ~25% of plants affected or spreading fast."
+sources:
+  - name: ...
+    url: ...
+last_reviewed: "TODO"
+reviewed_by: "TODO: expert review"
+translations:
+  en: ...
+  hi: ...
+  kn: ...
