@@ -19,3 +19,7 @@ build/
 *.keystore
 *.jks
 
+
+# Local databases
+*.db
+backend/data/
