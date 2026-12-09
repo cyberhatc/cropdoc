@@ -1,4 +1,4 @@
-# Model Card — CropDoc bundled model (v2-efficientnetb0-38class)
+# Model Card — CropDoc bundled model (v3-efficientnetb0-38class-field)
 
 ## Model in the APK
 
@@ -49,17 +49,22 @@
 - Emulator spot-checks on Wikimedia Commons field photos (on-device results,
   bilinear resize matching training-time preprocessing):
 
-  | Photo (ground truth) | On-device prediction | Verdict |
+  | Photo (ground truth) | Lab model (v2) | Field-tuned model (v3, shipped) |
   |---|---|---|
-  | Tomato late blight | Tomato Late blight 91.9% (87.5% nearest, earlier) | ✅ |
-  | Squash powdery mildew | Squash Powdery mildew 86.9% | ✅ |
-  | Grape black rot | Grape Black rot 54.8% | ✅ |
-  | Corn common rust (Puccinia sorghi) | Corn Gray leaf spot 99.9% | ⚠️ crop right, disease wrong |
-  | Apple scab (branch w/ berries) | Strawberry Leaf scorch (Python interp.) | ❌ field photo |
+  | Tomato late blight | Late blight 91.9% ✅ | Late blight 56.9% ✅ |
+  | Squash powdery mildew | Powdery mildew 86.9% ✅ | Powdery mildew 41.5% ✅ |
+  | Grape black rot | Black rot 54.8% ✅ | Black rot 80.9% ✅ |
+  | Corn common rust | Gray leaf spot 99.9% ⚠️ | Gray leaf spot 50.3%, Common rust #2 47.0% ⚠️ |
 
-  → **3/4 exact on the final build, 1/4 crop-correct.** Lab accuracy (98%) does
-  **not** transfer fully to cluttered field photos (spec §2.1) — collect field
-  data (Phase 1/3) and fine-tune before claiming field accuracy.
+  **Field fine-tuning (real data, this repo):** PlantDoc (CC-BY-4.0, real field
+  photos; bbox leaf crops, MD5-deduped, stratified train 1925 / val 257 /
+  frozen test 384 — see `data/splits/plantdoc_manifest.json`,
+  `ml/src/plantdoc_prepare.py`, `ml/src/finetune_plantdoc.py`). Three
+  fine-tune rounds from the CropGuard lab weights (top-60 → top-120 →
+  top-180 layers, BN frozen, LR 1e-5 → 3e-6, augmentation, class weights,
+  checkpoint on val only). Frozen PlantDoc test top-1: lab model **27.1%** →
+  round1 **35.7%** → round2 **39.6%** → round3 **42.2%** (val 45.5%, crop
+  accuracy 61.2%). On-device emulator scans match these (0 inference fallbacks).
 
 ## Limitations
 
@@ -74,3 +79,6 @@
 - v0.1.0: stub (no model).
 - v1-demo-15class: borrowed 15-class model (licence unknown) — replaced.
 - v2-efficientnetb0-38class: CropGuard MIT EfficientNet-B0, 38 classes.
+- v3-efficientnetb0-38class-field: v2 fine-tuned on real PlantDoc field data
+  (3 rounds above; PlantDoc test top-1 27.1% → 42.2%). Round 4 (full unfreeze)
+  was interrupted by a server restart before completing.

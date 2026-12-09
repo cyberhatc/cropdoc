@@ -21,7 +21,7 @@ import "../models/scan_result.dart";
 class DetectionService {
   static const String modelAsset = "assets/model.tflite";
   static const String labelsAsset = "assets/Labels.txt";
-  static const String modelVersion = "v2-efficientnetb0-38class";
+  static const String modelVersion = "v3-efficientnetb0-38class-field";
 
   /// Below this confidence the app says "I'm not sure" instead of guessing.
   static const double unsureThreshold = 0.40;

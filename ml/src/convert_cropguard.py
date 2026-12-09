@@ -7,7 +7,11 @@ import numpy as np
 import tensorflow as tf
 from PIL import Image
 
-SRC = "/tmp/opencode/cropguard/b0_final.keras"
+import os
+import sys
+
+SRC = os.environ.get("MODEL_SRC", "/tmp/opencode/cropguard/b0_final.keras")
+OUT = os.environ.get("MODEL_OUT", "/tmp/opencode/cropguard/b0_pure.tflite")
 m = tf.keras.models.load_model(SRC)
 
 # --- exact preprocessing math from layers 1..3 ---
@@ -94,7 +98,7 @@ converter.optimizations = [tf.lite.Optimize.DEFAULT]
 converter.target_spec.supported_types = [tf.float16]
 converter.inference_output_type = tf.float32
 tflite = converter.convert()
-open("/tmp/opencode/cropguard/b0_pure.tflite", "wb").write(tflite)
+open(OUT, "wb").write(tflite)
 print("tflite bytes:", len(tflite))
 
 # --- verify with interpreter + check for Flex/custom ops ---
