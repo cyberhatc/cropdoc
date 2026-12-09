@@ -1,62 +1,80 @@
 import "dart:io";
-import "dart:typed_data";
 
-import "package:flutter/foundation.dart";
 import "package:path_provider/path_provider.dart";
-import "package:pdf/pdf.dart";
+import "package:pdf/pdf.dart" as pw;
 import "package:share_plus/share_plus.dart";
-import "package:cross_file/cross_file.dart";
 
 import "../models/scan_result.dart";
 
-/// PDF export of a diagnosis report (Phase 7): disease + confidence + advice summary.
-/// Generates a shareable PDF report via package:pdf + share_plus.
+/// PDF export of a diagnosis report: disease + confidence + advice summary.
+/// Uses the low-level PdfDocument API from package:pdf, then shares via share_plus.
 class PdfService {
   Future<void> shareReport({
     required ScanResult result,
     required String adviceSummary,
   }) async {
-    final doc = pw.Document();
-    doc.pageBuilder = (
-      pageFormat,
-      page,
-    ) => page
-          ..addPage(
-            pw.Container(
-              child: pw.Column(
-                children: [
-                  pw.Text(
-                    "CropDoc Diagnosis Report",
-                    style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold),
-                  ),
-                  pw.SizedBox(height: 12),
-                  pw.Text("Disease: ${result.predictions.first.label}"),
-                  pw.Text(
-                      "Confidence: ${(result.predictions.first.confidence * 100).toStringAsFixed(1)}%"),
-                  if (result.unsure) pw.Text("Status: I'm not sure"),
-                  pw.SizedBox(height: 16),
-                  pw.Text("Advice: $adviceSummary"),
-                  pw.SizedBox(height: 32),
-                  pw.Text(
-                    "This is an AI-assisted suggestion, not a guaranteed diagnosis.",
-                    style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
-                  ),
-                ],
-              ),
-            ),
-          );
+    final pdf = pw.PdfDocument();
+    final page = pw.PdfPage(pdf, pageFormat: pw.PdfPageFormat.a4);
+    final g = page.getGraphics();
+    final font = g.defaultFont!;
 
-    final bytes = await doc.save();
+    g.setColor(const pw.PdfColor(0, 0, 0));
+    g.drawString(font, 22, "CropDoc Diagnosis Report", 40, 780);
+    final prettyLabel = result.predictions.first.label
+        .replaceAll("___", " - ")
+        .replaceAll("_", " ");
+    g.drawString(font, 14, "Disease: $prettyLabel", 40, 740);
+    g.drawString(
+      font,
+      14,
+      "Confidence: ${(result.predictions.first.confidence * 100).toStringAsFixed(1)}%",
+      40,
+      715,
+    );
+    if (result.unsure) {
+      g.drawString(font, 14, "Status: I'm not sure", 40, 690);
+    }
+
+    // Word-wrap the advice summary into short lines.
+    final words = adviceSummary.split(" ");
+    final lines = <String>[];
+    var current = "";
+    for (final w in words) {
+      if ("$current $w".trim().length > 72 && current.isNotEmpty) {
+        lines.add(current);
+        current = w;
+      } else {
+        current = "$current $w".trim();
+      }
+    }
+    if (current.isNotEmpty) lines.add(current);
+
+    var y = 660.0;
+    g.drawString(font, 14, "Advice:", 40, y);
+    y -= 20;
+    for (final line in lines) {
+      g.drawString(font, 12, line, 40, y);
+      y -= 16;
+    }
+
+    g.setColor(const pw.PdfColor(0.4, 0.4, 0.4));
+    g.drawString(
+      font,
+      10,
+      "This is an AI-assisted suggestion, not a guaranteed diagnosis.",
+      40,
+      60,
+    );
+
+    final bytes = await pdf.save();
 
     final dir = await getTemporaryDirectory();
     final file = File("${dir.path}/cropdoc_report.pdf");
     await file.writeAsBytes(bytes);
 
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path, bytes: bytes)],
-        subject: "CropDoc Diagnosis Report",
-      ),
+    await Share.shareXFiles(
+      [XFile(file.path, bytes: bytes)],
+      subject: "CropDoc Diagnosis Report",
     );
   }
 }

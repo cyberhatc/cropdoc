@@ -10,7 +10,6 @@ class SettingsScreen extends StatelessWidget {
       body: const Center(
         child: Text("Settings — language, offline model, data consent — Phase 6"),
       ),
-      ),
     );
   }
 }

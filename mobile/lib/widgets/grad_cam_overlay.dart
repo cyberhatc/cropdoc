@@ -24,10 +24,12 @@ class GradCamOverlay extends StatelessWidget {
         child,
         if (heatmapBytes != null)
           Positioned.fill(
-            child: Image.memory(
-              heatmapBytes!,
-              fit: BoxFit.cover,
+            child: Opacity(
               opacity: opacity,
+              child: Image.memory(
+                heatmapBytes!,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
       ],

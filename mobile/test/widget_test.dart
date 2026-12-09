@@ -1,30 +1,89 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import "package:flutter/material.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:cropdoc/main.dart';
+import "package:cropdoc/main.dart";
+import "package:cropdoc/models/scan_result.dart";
+import "package:cropdoc/screens/result_screen.dart";
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets("CropDocApp renders HomeScreen with all actions",
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CropDocApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text("CropDoc"), findsOneWidget);
+    expect(find.text("Scan Plant"), findsOneWidget);
+    expect(find.text("Upload from Gallery"), findsOneWidget);
+    expect(find.text("My History"), findsOneWidget);
+    expect(find.text("Crop Guide"), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets("Scan Plant opens camera screen with capture options",
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CropDocApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text("Scan Plant"));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Take Photo"), findsOneWidget);
+    expect(find.text("Choose from Gallery"), findsOneWidget);
+    expect(find.textContaining("clear photo"), findsOneWidget);
+  });
+
+  testWidgets("Crop Guide lists crops and diseases",
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const CropDocApp());
+
+    await tester.tap(find.text("Crop Guide"));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Pepper Bell"), findsOneWidget);
+    expect(find.text("Potato"), findsOneWidget);
+    expect(find.text("Late Blight"), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Tomato"), findsOneWidget);
+    expect(find.text("Late Blight"), findsOneWidget);
+  });
+
+  testWidgets("Unsure result shows I'm not sure + disclaimer",
+      (WidgetTester tester) async {
+    final result = ScanResult(
+      scanId: "test-unsure",
+      unsure: true,
+      predictions: [Prediction(label: "Unknown", confidence: 0.42)],
+      modelVersion: "test",
+      timestamp: DateTime(2026),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: ResultScreen(result: result)),
+    );
+
+    expect(find.text("I'm not sure"), findsOneWidget);
+    expect(find.textContaining("AI-assisted suggestion"), findsOneWidget);
+    expect(find.text("Save"), findsOneWidget);
+    expect(find.text("Share PDF"), findsOneWidget);
+  });
+
+  testWidgets("Confident result shows disease + confidence",
+      (WidgetTester tester) async {
+    final result = ScanResult(
+      scanId: "test-confident",
+      unsure: false,
+      predictions: [
+        Prediction(label: "Tomato___Late_blight", confidence: 0.91),
+        Prediction(label: "Tomato___Early_blight", confidence: 0.05),
+      ],
+      modelVersion: "test",
+      timestamp: DateTime(2026),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: ResultScreen(result: result)),
+    );
+
+    expect(find.text("Tomato — Late blight"), findsOneWidget);
+    expect(find.text("91.0%"), findsOneWidget);
+    expect(find.textContaining("Could also be"), findsOneWidget);
   });
 }

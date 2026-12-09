@@ -2,7 +2,10 @@
 
 from fastapi import FastAPI
 
+from app.db.database import init_db
 from app.routers import diseases, feedback, model, predict
+
+init_db()
 
 app = FastAPI(
     title="CropDoc API",

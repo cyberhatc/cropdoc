@@ -13,10 +13,10 @@ AI-assisted crop disease detection for farmers: snap a photo of a sick leaf → 
 | 2 | Baseline model — MobileNetV3, eval, model card v0 | 🟡 Train loop implemented; real training pending dataset + GPU |
 | 3 | Improve model — domain adapt, export TFLite, Grad-CAM | 🟡 Grad-CAM + TFLite export implemented (int8 pending representative dataset) |
 | 4 | Knowledge base — YAML entries, translations, validation | 🟡 Partial — 8 disease entries + en/hi/kn translations (all `TODO: expert review`) |
-| 5 | Backend — FastAPI, DB, feedback, tests | 🟡 Endpoints scaffolded (health/predict/diseases/model/feedback); DB wiring + hardening pending |
-| 6 | Mobile app — screens, camera, TFLite, history, TTS | 🟡 Screens + services + widgets + result wiring done; TFLite/TTS/sqflite/l10n impl pending |
-| 7 | Integration & polish | ⬜ |
-| 8 | Field testing & release | ⬜ |
+| 5 | Backend — FastAPI, DB, feedback, tests | 🟡 Endpoints live (health/predict/diseases/model/feedback), DB init done, 7/7 pytest pass; `/predict` still uses stub inference until Phase 2 model |
+| 6 | Mobile app — screens, camera, TFLite, history, TTS | 🟡 Working flow: Home → Scan (camera/gallery) → on-device TFLite result → advice/history/TTS/PDF; 5/5 widget tests pass |
+| 7 | Integration & polish | 🟡 Server re-check + PDF share wired; Grad-CAM view/perf pending |
+| 8 | Field testing & release | ⬜ APK builds (`CropDoc-release.apk`); field testing pending |
 
 ## Quick start (Phase 0)
 
@@ -34,7 +34,11 @@ uvicorn app.main:app --reload
 cd mobile
 flutter pub get
 flutter run
+flutter build apk --release   # -> build/app/outputs/flutter-apk/app-release.apk
 ```
+
+> **Bundled demo model:** `mobile/assets/model.tflite` (15-class Pepper Bell/Potato/Tomato).
+> Source repo specifies **no licence** — demo only, see `models/model_card.md` before any release.
 
 ## Design principles
 

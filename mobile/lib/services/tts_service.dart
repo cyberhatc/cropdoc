@@ -2,7 +2,7 @@ import "package:flutter_tts/flutter_tts.dart";
 
 /// Text-to-speech read-out of advice (Phase 6: flutter_tts).
 class TtsService {
-  final TextToSpeech _tts = TextToSpeech.instance;
+  final FlutterTts _tts = FlutterTts();
 
   Future<void> speak(String text) async {
     try {

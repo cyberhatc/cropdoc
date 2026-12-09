@@ -1,50 +1,161 @@
-import "dart:typed_data";
+import "dart:convert";
+import "dart:math" as math;
 
 import "package:flutter/foundation.dart";
-import "package:flutter_tflite/flutter_tflite.dart";
+import "package:flutter/services.dart" show rootBundle;
 import "package:http/http.dart" as http;
+import "package:image/image.dart" as img;
+import "package:tflite_flutter/tflite_flutter.dart" as tfl;
 
 import "../models/scan_result.dart";
 
 /// Detection service: on-device TFLite first (offline), server re-check when online.
-/// Phase 6 wires tflite_flutter; Phase 7 adds server re-check.
+///
+/// Bundled model: assets/model.tflite (224x224 NHWC float32 input,
+/// (pixel - 127.5) / 127.5 normalization, 15 outputs — see assets/Labels.txt).
+/// Source/licence note lives in models/model_card.md. If the model fails to
+/// load, [scan] falls back to a clearly-labelled "unsure" stub (never guesses).
 class DetectionService {
-  List<String> _labels = [];
+  static const String modelAsset = "assets/model.tflite";
+  static const String labelsAsset = "assets/Labels.txt";
+  static const String modelVersion = "v1-demo-15class";
+
+  /// Below this confidence the app says "I'm not sure" instead of guessing.
+  static const double unsureThreshold = 0.40;
+
   final String backendBaseUrl;
 
   DetectionService({this.backendBaseUrl = "http://10.0.2.2:8000"});
 
+  tfl.Interpreter? _interpreter;
+  List<String> _labels = const [];
+  Future<void>? _loading;
+
   Future<void> loadModel(String assetPath, List<String> labels) async {
     _labels = labels;
-    // Phase 6: load tflite asset, run inference, softmax, confidence/OOD check.
+    await _ensureLoaded();
+  }
+
+  Future<void> _ensureLoaded() {
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
+    final labelsText = await rootBundle.loadString(labelsAsset);
+    _labels = labelsText
+        .split("\n")
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    _interpreter = await tfl.Interpreter.fromAsset(modelAsset);
+  }
+
+  /// "Tomato Late Blight" -> "Tomato___Late_blight"; "Pepper Bell Healthy" ->
+  /// "Pepper_Bell___healthy" (matches kb/diseases file naming).
+  static String labelToId(String raw) {
+    final trimmed = raw.trim();
+    String crop;
+    String disease;
+    if (trimmed.startsWith("Pepper Bell ")) {
+      crop = "Pepper_Bell";
+      disease = trimmed.substring("Pepper Bell ".length);
+    } else {
+      final firstSpace = trimmed.indexOf(" ");
+      crop = firstSpace == -1 ? trimmed : trimmed.substring(0, firstSpace);
+      disease = firstSpace == -1 ? "" : trimmed.substring(firstSpace + 1);
+    }
+    if (disease.toLowerCase() == "healthy") disease = "healthy";
+    final diseaseId = disease.replaceAll(" ", "_");
+    return diseaseId.isEmpty ? crop : "${crop}___$diseaseId";
   }
 
   Future<ScanResult> scan({
     required Uint8List imageBytes,
     String? cropHint,
   }) async {
-    // Phase 6: run tflite model -> softmax -> confidence/OOD -> KB lookup.
-    // Phase 7: if online & consented, POST to backend /api/v1/predict for re-check.
+    try {
+      await _ensureLoaded();
+      final interpreter = _interpreter;
+      if (interpreter == null || _labels.isEmpty) {
+        throw StateError("model/labels not loaded");
+      }
 
-    // Build NCHW float tensor (1, 3, 224, 224) with ImageNet normalization.
-    // final input = _imageToNCHW(imageBytes);
-    final input = <double>[];
-    // ignore: avoid_print
-    print("TFLite inference pending real asset: $input");
+      final decoded = img.decodeImage(imageBytes);
+      if (decoded == null) throw StateError("could not decode image");
+      final resized = img.copyResize(decoded, width: 224, height: 224);
 
-    final outputs = await FlutterTflite.runTflite(input: [input]);
-    final probs = outputs.isNotEmpty ? outputs[0][0] : <double>[];
-    final maxIndex = 0;
-    final confidence = probs.isNotEmpty ? (probs.first) : 0.0;
-    final label = _labels.isNotEmpty ? _labels[maxIndex] : "Unknown";
+      final input = Float32List(1 * 224 * 224 * 3);
+      var i = 0;
+      for (var y = 0; y < 224; y++) {
+        for (var x = 0; x < 224; x++) {
+          final pixel = resized.getPixel(x, y);
+          input[i++] = (pixel.r - 127.5) / 127.5;
+          input[i++] = (pixel.g - 127.5) / 127.5;
+          input[i++] = (pixel.b - 127.5) / 127.5;
+        }
+      }
 
+      final output = Float32List(_labels.length).reshape([1, _labels.length]);
+      // Must pass a rank-4 nested list: a flat list makes tflite_flutter
+      // resize the input tensor to rank-1 and the model's PAD op fails.
+      interpreter.run(input.reshape([1, 224, 224, 3]), output);
+      final scores = (output[0] as List).cast<num>();
+
+      final order = List<int>.generate(_labels.length, (idx) => idx)
+        ..sort((a, b) => scores[b].compareTo(scores[a]));
+
+      var topScore = scores[order.first].toDouble();
+      // Models trained with softmax already output probabilities; guard anyway.
+      if (topScore < 0 || topScore > 1) {
+        var sum = 0.0;
+        for (final s in scores) {
+          sum += math.exp(s.toDouble());
+        }
+        final probs = scores.map((s) => math.exp(s.toDouble()) / sum).toList();
+        return _toResult(probs, order, cropHint);
+      }
+      return _toResult(scores.map((s) => s.toDouble()).toList(), order, cropHint);
+    } catch (e) {
+      debugPrint("CropDoc detection fallback (stub): $e");
+      final label = (cropHint != null && cropHint.isNotEmpty) ? cropHint : "Unknown";
+      return ScanResult(
+        scanId: "stub-${DateTime.now().millisecondsSinceEpoch}",
+        unsure: true,
+        predictions: [Prediction(label: label, confidence: 0.0)],
+        modelVersion: "stub (model unavailable)",
+        timestamp: DateTime.now(),
+      );
+    }
+  }
+
+  ScanResult _toResult(List<double> scores, List<int> order, String? cropHint) {
+    final predictions = <Prediction>[];
+    for (var k = 0; k < order.length && k < 3; k++) {
+      final idx = order[k];
+      predictions.add(
+        Prediction(label: labelToId(_labels[idx]), confidence: scores[idx]),
+      );
+    }
+    // Crop hint (v2): if user picked a crop, prefer the top prediction of
+    // that crop when it is reasonably confident.
+    if (cropHint != null && cropHint.isNotEmpty) {
+      final hintId = cropHint.replaceAll(" ", "_");
+      for (var idx = 0; idx < _labels.length; idx++) {
+        final id = labelToId(_labels[idx]);
+        if (id.startsWith("${hintId}___") && scores[idx] >= unsureThreshold) {
+          predictions
+            ..clear()
+            ..add(Prediction(label: id, confidence: scores[idx]));
+          break;
+        }
+      }
+    }
+    final top = predictions.first.confidence;
     return ScanResult(
       scanId: "local-${DateTime.now().millisecondsSinceEpoch}",
-      unsure: confidence < 0.4,
-      predictions: [
-        Prediction(label: label, confidence: confidence),
-      ],
-      modelVersion: "v0.1.0-local",
+      unsure: top < unsureThreshold,
+      predictions: predictions,
+      modelVersion: modelVersion,
       timestamp: DateTime.now(),
     );
   }
@@ -61,9 +172,11 @@ class DetectionService {
         "POST",
         Uri.parse("$backendBaseUrl/api/v1/predict"),
       )..files.add(
-          http.MultipartFile.fromBytes(imageBytes,
-              filename: "leaf.jpg",
-              contentType: http.MediaType("image", "jpeg")));
+          http.MultipartFile.fromBytes(
+        "image",
+        imageBytes,
+        contentType: http.MediaType("image", "jpeg"),
+      ));
       final streamed = await http.Client().send(request);
       final response = await http.Response.fromStream(streamed);
       if (response.statusCode != 200) return null;
