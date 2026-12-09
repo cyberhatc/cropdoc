@@ -1,0 +1,333 @@
+{
+  "Apple___Apple_scab": {
+    "disease": "Apple Scab",
+    "management": [
+      "Apply fungicides (captan, myclobutanil) at pink bloom and petal fall",
+      "Remove and destroy fallen leaves in autumn",
+      "Plant resistant varieties (Liberty, Freedom, Enterprise)",
+      "Ensure proper tree spacing for airflow"
+    ]
+  },
+  "Apple___Black_rot": {
+    "disease": "Apple Black Rot",
+    "management": [
+      "Prune out infected branches and cankers during dormancy",
+      "Remove mummified fruit and dead wood",
+      "Apply protective fungicides from pink through first cover",
+      "Avoid wounding trees during cultivation"
+    ]
+  },
+  "Apple___Cedar_apple_rust": {
+    "disease": "Cedar Apple Rust",
+    "management": [
+      "Remove nearby cedar/juniper hosts within 2-mile radius",
+      "Apply fungicides (mancozeb, myclobutanil) from pink through petal fall",
+      "Plant resistant apple varieties",
+      "Prune out galls on cedar trees in winter"
+    ]
+  },
+  "Apple___healthy": {
+    "disease": "Healthy Apple",
+    "management": [
+      "Continue regular monitoring and preventive care",
+      "Maintain proper pruning and sanitation",
+      "Apply balanced fertilizer as per soil test"
+    ]
+  },
+  "Blueberry___healthy": {
+    "disease": "Healthy Blueberry",
+    "management": [
+      "Maintain acidic soil pH (4.5-5.5)",
+      "Prune annually to remove old canes",
+      "Apply mulch and irrigate consistently"
+    ]
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "disease": "Cherry Powdery Mildew",
+    "management": [
+      "Apply sulfur or potassium bicarbonate at first sign",
+      "Avoid overhead irrigation",
+      "Prune for better canopy airflow",
+      "Apply dormant oil in late winter"
+    ]
+  },
+  "Cherry_(including_sour)___healthy": {
+    "disease": "Healthy Cherry",
+    "management": [
+      "Monitor for pests and diseases weekly",
+      "Prune during dormant season",
+      "Apply balanced fertilizer in early spring"
+    ]
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "disease": "Corn Gray Leaf Spot",
+    "management": [
+      "Rotate with non-host crops (soybean, wheat) for 2+ years",
+      "Plant resistant hybrids",
+      "Apply fungicides (strobilurins, triazoles) at tasseling if moderate risk",
+      "Bury crop residue with deep plowing"
+    ]
+  },
+  "Corn_(maize)___Common_rust_": {
+    "disease": "Corn Common Rust",
+    "management": [
+      "Plant rust-resistant hybrids",
+      "Apply fungicides (azoxystrobin, pyraclostrobin) if severe before tasseling",
+      "Early planting to avoid peak spore loads",
+      "Scout fields weekly during growing season"
+    ]
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "disease": "Corn Northern Leaf Blight",
+    "management": [
+      "Rotate crops and till residue to reduce inoculum",
+      "Use resistant hybrids with Ht genes",
+      "Apply fungicides at VT/R1 stage if lesion threshold exceeded",
+      "Avoid dense planting"
+    ]
+  },
+  "Corn_(maize)___healthy": {
+    "disease": "Healthy Corn",
+    "management": [
+      "Continue standard agronomic practices",
+      "Monitor for pest pressure",
+      "Apply nitrogen sidedress as needed"
+    ]
+  },
+  "Grape___Black_rot": {
+    "disease": "Grape Black Rot",
+    "management": [
+      "Remove mummified berries and infected shoots during pruning",
+      "Apply fungicides (mancozeb, myclobutanil) from 1-inch shoot through bunch closure",
+      "Trellis for better sunlight and air penetration",
+      "Clean up fallen berries and debris"
+    ]
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "disease": "Grape Esca (Black Measles)",
+    "management": [
+      "No chemical cure — remove and destroy infected vines",
+      "Avoid excessive pruning wounds",
+      "Apply wound protectants after large cuts",
+      "Maintain vine vigor through balanced nutrition"
+    ]
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "disease": "Grape Leaf Blight",
+    "management": [
+      "Apply fungicides (captan, folpet) during early season",
+      "Remove and destroy infected leaves",
+      "Improve trellising for airflow",
+      "Avoid overhead irrigation"
+    ]
+  },
+  "Grape___healthy": {
+    "disease": "Healthy Grape",
+    "management": [
+      "Continue preventive fungicide schedule",
+      "Prune annually during dormancy",
+      "Monitor for mildew and black rot"
+    ]
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "disease": "Citrus Greening (HLB)",
+    "management": [
+      "Remove infected trees immediately to prevent spread",
+      "Control psyllid vectors with systemic insecticides (imidacloprid, cyantraniliprole)",
+      "Use certified disease-free nursery stock",
+      "Apply foliar nutrients to prolong productivity of mildly infected trees"
+    ]
+  },
+  "Peach___Bacterial_spot": {
+    "disease": "Peach Bacterial Spot",
+    "management": [
+      "Apply copper-based bactericides at petal fall and shuck split",
+      "Plant resistant varieties (Redhaven, Biscoe)",
+      "Avoid overhead irrigation",
+      "Prune to improve canopy drying"
+    ]
+  },
+  "Peach___healthy": {
+    "disease": "Healthy Peach",
+    "management": [
+      "Prune annually for open center structure",
+      "Thin fruit for better size and quality",
+      "Apply dormant spray in winter"
+    ]
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "disease": "Bell Pepper Bacterial Spot",
+    "management": [
+      "Use disease-free seeds and transplants",
+      "Apply copper bactericides weekly after transplanting",
+      "Rotate with non-solanaceous crops for 2+ years",
+      "Avoid working in wet fields"
+    ]
+  },
+  "Pepper,_bell___healthy": {
+    "disease": "Healthy Bell Pepper",
+    "management": [
+      "Stake plants to keep fruit off soil",
+      "Apply balanced NPK fertilizer",
+      "Monitor for aphids and whiteflies"
+    ]
+  },
+  "Potato___Early_blight": {
+    "disease": "Potato Early Blight",
+    "management": [
+      "Apply fungicides (chlorothalonil, mancozeb) starting at 6-inch vine growth",
+      "Rotate with non-solanaceous crops (3+ years)",
+      "Use resistant varieties if available",
+      "Avoid overhead irrigation"
+    ]
+  },
+  "Potato___Late_blight": {
+    "disease": "Potato Late Blight",
+    "management": [
+      "Apply systemic fungicides (mefenoxam, dimethomorph) at first sign",
+      "Destroy infected plants immediately",
+      "Use certified disease-free seed potatoes",
+      "Avoid planting near potato cull piles"
+    ]
+  },
+  "Potato___healthy": {
+    "disease": "Healthy Potato",
+    "management": [
+      "Hilling up during growth",
+      "Monitor for Colorado potato beetle",
+      "Apply pre-emergent herbicide"
+    ]
+  },
+  "Raspberry___healthy": {
+    "disease": "Healthy Raspberry",
+    "management": [
+      "Prune out old fruiting canes after harvest",
+      "Trellis canes for support",
+      "Mulch and irrigate at soil level"
+    ]
+  },
+  "Soybean___healthy": {
+    "disease": "Healthy Soybean",
+    "management": [
+      "Scout for soybean aphid and rust",
+      "Apply post-emergent herbicide as needed",
+      "Maintain proper planting density"
+    ]
+  },
+  "Squash___Powdery_mildew": {
+    "disease": "Squash Powdery Mildew",
+    "management": [
+      "Apply sulfur or potassium bicarbonate weekly at first sign",
+      "Use resistant varieties",
+      "Avoid overhead irrigation",
+      "Remove infected leaves immediately"
+    ]
+  },
+  "Strawberry___Leaf_scorch": {
+    "disease": "Strawberry Leaf Scorch",
+    "management": [
+      "Apply fungicides (captan, mancozeb) during growing season",
+      "Remove old infected leaves after harvest",
+      "Use disease-free runners for planting",
+      "Avoid overhead irrigation"
+    ]
+  },
+  "Strawberry___healthy": {
+    "disease": "Healthy Strawberry",
+    "management": [
+      "Renovate beds after harvest",
+      "Apply balanced fertilizer",
+      "Mulch with straw for winter protection"
+    ]
+  },
+  "Tomato___Bacterial_spot": {
+    "disease": "Tomato Bacterial Spot",
+    "management": [
+      "Apply copper bactericides weekly, especially after rain",
+      "Use disease-free seeds and resistant varieties",
+      "Rotate with non-solanaceous crops (2+ years)",
+      "Avoid overhead irrigation and working with wet plants"
+    ]
+  },
+  "Tomato___Early_blight": {
+    "disease": "Tomato Early Blight",
+    "management": [
+      "Apply fungicides (chlorothalonil, mancozeb) at first fruit set and weekly",
+      "Mulch around plants to prevent soil splash",
+      "Rotate crops — avoid planting tomatoes in same spot for 3 years",
+      "Prune lower branches and stake for airflow"
+    ]
+  },
+  "Tomato___Late_blight": {
+    "disease": "Tomato Late Blight",
+    "management": [
+      "Apply systemic fungicides (mefenoxam, chlorothalonil) immediately",
+      "Remove and destroy infected plants — do not compost",
+      "Avoid planting near potato fields",
+      "Use resistant varieties (Mountain Magic, Defiant)"
+    ]
+  },
+  "Tomato___Leaf_Mold": {
+    "disease": "Tomato Leaf Mold",
+    "management": [
+      "Improve greenhouse/field ventilation",
+      "Reduce humidity — avoid overhead watering",
+      "Apply fungicides (chlorothalonil, copper) if severe",
+      "Remove infected lower leaves"
+    ]
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "disease": "Tomato Septoria Leaf Spot",
+    "management": [
+      "Apply fungicides (mancozeb, chlorothalonil) at first symptoms and weekly",
+      "Remove infected leaves immediately",
+      "Mulch to prevent soil splash onto leaves",
+      "Rotate with non-solanaceous crops for 2-3 years"
+    ]
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "disease": "Tomato Spider Mites",
+    "management": [
+      "Apply miticides (bifenazate, abamectin) at threshold levels",
+      "Use predatory mites (Phytoseiulus persimilis) for biocontrol",
+      "Avoid broad-spectrum insecticides that kill natural enemies",
+      "Water stress management — mites thrive in dry conditions"
+    ]
+  },
+  "Tomato___Target_Spot": {
+    "disease": "Tomato Target Spot",
+    "management": [
+      "Apply fungicides (azoxystrobin, chlorothalonil) preventatively",
+      "Reduce leaf wetness — stake and space plants",
+      "Rotate with non-host crops",
+      "Remove crop debris after harvest"
+    ]
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "disease": "Tomato Yellow Leaf Curl Virus (TYLCV)",
+    "management": [
+      "Control whitefly vectors with insecticides (imidacloprid, cyantraniliprole)",
+      "Use virus-resistant varieties (Ty-1/Ty-3 gene)",
+      "Cover seedlings with insect-proof netting",
+      "Remove infected plants immediately to reduce inoculum"
+    ]
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "disease": "Tomato Mosaic Virus (ToMV)",
+    "management": [
+      "Remove and destroy infected plants",
+      "Use resistant varieties (Tm-1/Tm-2 gene)",
+      "Disinfect tools and hands with milk or bleach solution",
+      "Rotate with non-solanaceous crops for 2 years"
+    ]
+  },
+  "Tomato___healthy": {
+    "disease": "Healthy Tomato",
+    "management": [
+      "Stake and prune for airflow",
+      "Apply balanced fertilizer (5-10-10) at planting and sidedress",
+      "Mulch to conserve moisture and prevent soil splash",
+      "Weekly scouting for early signs of disease"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+id: Tomato___Tomato_Yellow_Leaf_Curl_Virus
+crop: Tomato
+disease_name: Tomato Yellow Leaf Curl Virus (TYLCV)
+type: viral
+severity_default: medium
+symptoms:
+- 'TODO: expert review - confirm symptoms from extension source'
+cause_and_spread: 'TODO: expert review'
+look_alikes: []
+immediate_actions:
+- Control whitefly vectors with insecticides (imidacloprid, cyantraniliprole)
+- Use virus-resistant varieties (Ty-1/Ty-3 gene)
+- Cover seedlings with insect-proof netting
+- Remove infected plants immediately to reduce inoculum
+organic_options:
+- 'TODO: expert review - organic/cultural options first'
+chemical_options:
+- active_ingredient: 'TODO: expert review - see management source'
+  note: Follow the product label for dose and interval. Use gloves/mask.
+  pre_harvest_interval: see label
+prevention:
+- 'TODO: expert review'
+when_to_seek_expert: If more than ~25% of plants affected or spreading fast.
+sources:
+- name: CropGuard disease_management.json (MIT)
+  url: https://github.com/AshutoshGitMirror/plantdisease-cropguard
+last_reviewed: TODO
+reviewed_by: 'TODO: expert review'
+translations:
+  en: Tomato Yellow Leaf Curl Virus (TYLCV)
+  hi: TODO
+  kn: TODO

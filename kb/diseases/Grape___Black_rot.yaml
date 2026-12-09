@@ -1,0 +1,32 @@
+id: Grape___Black_rot
+crop: Grape
+disease_name: Grape Black Rot
+type: fungal
+severity_default: medium
+symptoms:
+- 'TODO: expert review - confirm symptoms from extension source'
+cause_and_spread: 'TODO: expert review'
+look_alikes: []
+immediate_actions:
+- Remove mummified berries and infected shoots during pruning
+- Apply fungicides (mancozeb, myclobutanil) from 1-inch shoot through bunch closure
+- Trellis for better sunlight and air penetration
+- Clean up fallen berries and debris
+organic_options:
+- 'TODO: expert review - organic/cultural options first'
+chemical_options:
+- active_ingredient: 'TODO: expert review - see management source'
+  note: Follow the product label for dose and interval. Use gloves/mask.
+  pre_harvest_interval: see label
+prevention:
+- 'TODO: expert review'
+when_to_seek_expert: If more than ~25% of plants affected or spreading fast.
+sources:
+- name: CropGuard disease_management.json (MIT)
+  url: https://github.com/AshutoshGitMirror/plantdisease-cropguard
+last_reviewed: TODO
+reviewed_by: 'TODO: expert review'
+translations:
+  en: Grape Black Rot
+  hi: TODO
+  kn: TODO

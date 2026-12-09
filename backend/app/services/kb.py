@@ -15,7 +15,7 @@ def list_diseases(crop: str | None = None, lang: str = "en") -> list[dict]:
         if crop and entry.get("crop") != crop:
             continue
         entry = dict(entry)
-        entry["id"] = path.stem
+        entry["id"] = entry.get("id") or path.stem
         entry["crop"] = entry.get("crop") or crop
         entry["lang"] = lang
         items.append(entry)
@@ -23,13 +23,22 @@ def list_diseases(crop: str | None = None, lang: str = "en") -> list[dict]:
 
 
 def get_disease(disease_id: str) -> dict | None:
-    path = KB_DIR / f"{disease_id}.yaml"
-    if not path.exists():
-        return None
-    with open(path) as f:
-        entry = yaml.safe_load(f) or {}
-    entry["id"] = disease_id
-    return entry
+    # Match by the entry's own `id` field first (filenames are sanitized),
+    # then fall back to filename stem for older entries.
+    for path in sorted(KB_DIR.glob("*.yaml")):
+        if path.stem == disease_id:
+            with open(path) as f:
+                entry = yaml.safe_load(f) or {}
+            entry["id"] = disease_id
+            return entry
+    for path in sorted(KB_DIR.glob("*.yaml")):
+        with open(path) as f:
+            entry = yaml.safe_load(f) or {}
+        if entry.get("id") == disease_id:
+            entry = dict(entry)
+            entry["id"] = disease_id
+            return entry
+    return None
 
 
 __all__ = ["list_diseases", "get_disease", "KB_DIR"]

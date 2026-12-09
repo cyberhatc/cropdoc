@@ -1,0 +1,31 @@
+id: Blueberry___healthy
+crop: Blueberry
+disease_name: Healthy Blueberry
+type: healthy
+severity_default: medium
+symptoms:
+- 'TODO: expert review - confirm symptoms from extension source'
+cause_and_spread: 'TODO: expert review'
+look_alikes: []
+immediate_actions:
+- Maintain acidic soil pH (4.5-5.5)
+- Prune annually to remove old canes
+- Apply mulch and irrigate consistently
+organic_options:
+- 'TODO: expert review - organic/cultural options first'
+chemical_options:
+- active_ingredient: 'TODO: expert review - see management source'
+  note: Follow the product label for dose and interval. Use gloves/mask.
+  pre_harvest_interval: see label
+prevention:
+- 'TODO: expert review'
+when_to_seek_expert: If more than ~25% of plants affected or spreading fast.
+sources:
+- name: CropGuard disease_management.json (MIT)
+  url: https://github.com/AshutoshGitMirror/plantdisease-cropguard
+last_reviewed: TODO
+reviewed_by: 'TODO: expert review'
+translations:
+  en: Healthy Blueberry
+  hi: TODO
+  kn: TODO

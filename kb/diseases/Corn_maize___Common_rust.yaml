@@ -1,0 +1,32 @@
+id: Corn_(maize)___Common_rust_
+crop: Corn (maize)
+disease_name: Corn Common Rust
+type: fungal
+severity_default: medium
+symptoms:
+- 'TODO: expert review - confirm symptoms from extension source'
+cause_and_spread: 'TODO: expert review'
+look_alikes: []
+immediate_actions:
+- Plant rust-resistant hybrids
+- Apply fungicides (azoxystrobin, pyraclostrobin) if severe before tasseling
+- Early planting to avoid peak spore loads
+- Scout fields weekly during growing season
+organic_options:
+- 'TODO: expert review - organic/cultural options first'
+chemical_options:
+- active_ingredient: 'TODO: expert review - see management source'
+  note: Follow the product label for dose and interval. Use gloves/mask.
+  pre_harvest_interval: see label
+prevention:
+- 'TODO: expert review'
+when_to_seek_expert: If more than ~25% of plants affected or spreading fast.
+sources:
+- name: CropGuard disease_management.json (MIT)
+  url: https://github.com/AshutoshGitMirror/plantdisease-cropguard
+last_reviewed: TODO
+reviewed_by: 'TODO: expert review'
+translations:
+  en: Corn Common Rust
+  hi: TODO
+  kn: TODO

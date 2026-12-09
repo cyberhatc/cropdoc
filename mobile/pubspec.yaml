@@ -32,3 +32,4 @@ flutter:
   assets:
     - assets/model.tflite
     - assets/Labels.txt
+    - assets/disease_management.json

@@ -1,0 +1,31 @@
+id: Cherry_(including_sour)___healthy
+crop: Cherry (including sour)
+disease_name: Healthy Cherry
+type: healthy
+severity_default: medium
+symptoms:
+- 'TODO: expert review - confirm symptoms from extension source'
+cause_and_spread: 'TODO: expert review'
+look_alikes: []
+immediate_actions:
+- Monitor for pests and diseases weekly
+- Prune during dormant season
+- Apply balanced fertilizer in early spring
+organic_options:
+- 'TODO: expert review - organic/cultural options first'
+chemical_options:
+- active_ingredient: 'TODO: expert review - see management source'
+  note: Follow the product label for dose and interval. Use gloves/mask.
+  pre_harvest_interval: see label
+prevention:
+- 'TODO: expert review'
+when_to_seek_expert: If more than ~25% of plants affected or spreading fast.
+sources:
+- name: CropGuard disease_management.json (MIT)
+  url: https://github.com/AshutoshGitMirror/plantdisease-cropguard
+last_reviewed: TODO
+reviewed_by: 'TODO: expert review'
+translations:
+  en: Healthy Cherry
+  hi: TODO
+  kn: TODO

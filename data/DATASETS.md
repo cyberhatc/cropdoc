@@ -12,6 +12,7 @@
 | **PlantSeg** | Segmentation masks | — | Phase B severity/segmentation | research-style |
 | **Crop-specific Kaggle sets** | Mixed | varies | Crops relevant to target region | varies |
 | **Own field photos** | Real field | as many as possible | Most valuable data | owner |
+| **CropGuard bundled model** (not training data) | EfficientNet-B0 TFLite, 38-class PlantVillage | — | Currently shipped demo model (`mobile/assets/model.tflite`) | **MIT** (github.com/AshutoshGitMirror/plantdisease-cropguard); upstream training data = Kaggle `vipoooool/new-plant-diseases-dataset` — verify Kaggle terms before commercial use |
 
 ## Action items
 

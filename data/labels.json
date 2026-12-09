@@ -1,95 +1,233 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0-38class",
   "label_map": {
-    "Tomato___Late_blight": {
-      "crop": "Tomato",
-      "disease": "Late blight",
+    "Apple___Apple_scab": {
+      "crop": "Apple",
+      "disease": "Apple scab",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Tomato___Early_blight": {
-      "crop": "Tomato",
-      "disease": "Early blight",
+    "Apple___Black_rot": {
+      "crop": "Apple",
+      "disease": "Black rot",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Tomato___Bacterial_spot": {
-      "crop": "Tomato",
+    "Apple___Cedar_apple_rust": {
+      "crop": "Apple",
+      "disease": "Cedar apple rust",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Apple___healthy": {
+      "crop": "Apple",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Blueberry___healthy": {
+      "crop": "Blueberry",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Cherry_(including_sour)___Powdery_mildew": {
+      "crop": "Cherry (including sour)",
+      "disease": "Powdery mildew",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Cherry_(including_sour)___healthy": {
+      "crop": "Cherry (including sour)",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+      "crop": "Corn (maize)",
+      "disease": "Cercospora leaf spot Gray leaf spot",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Corn_(maize)___Common_rust_": {
+      "crop": "Corn (maize)",
+      "disease": "Common rust",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+      "crop": "Corn (maize)",
+      "disease": "Northern Leaf Blight",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Corn_(maize)___healthy": {
+      "crop": "Corn (maize)",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Grape___Black_rot": {
+      "crop": "Grape",
+      "disease": "Black rot",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "crop": "Grape",
+      "disease": "Esca (Black Measles)",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "crop": "Grape",
+      "disease": "Leaf blight (Isariopsis Leaf Spot)",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Grape___healthy": {
+      "crop": "Grape",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Orange___Haunglongbing_(Citrus_greening)": {
+      "crop": "Orange",
+      "disease": "Haunglongbing (Citrus greening)",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Peach___Bacterial_spot": {
+      "crop": "Peach",
       "disease": "Bacterial spot",
       "type": "bacterial",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Tomato___healthy": {
-      "crop": "Tomato",
-      "disease": "Healthy",
+    "Peach___healthy": {
+      "crop": "Peach",
+      "disease": "healthy",
       "type": "healthy",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "crop": "Pepper bell",
+      "disease": "Bacterial spot",
+      "type": "bacterial",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Pepper,_bell___healthy": {
+      "crop": "Pepper bell",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Potato___Early_blight": {
+      "crop": "Potato",
+      "disease": "Early blight",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
     },
     "Potato___Late_blight": {
       "crop": "Potato",
       "disease": "Late blight",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
     "Potato___healthy": {
       "crop": "Potato",
-      "disease": "Healthy",
+      "disease": "healthy",
       "type": "healthy",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Wheat___Rust": {
-      "crop": "Wheat",
-      "disease": "Rust",
+    "Raspberry___healthy": {
+      "crop": "Raspberry",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Soybean___healthy": {
+      "crop": "Soybean",
+      "disease": "healthy",
+      "type": "healthy",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Squash___Powdery_mildew": {
+      "crop": "Squash",
+      "disease": "Powdery mildew",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Wheat___healthy": {
-      "crop": "Wheat",
-      "disease": "Healthy",
-      "type": "healthy",
-      "source": "PlantVillage"
-    },
-    "Rice___Blast": {
-      "crop": "Rice",
-      "disease": "Blast",
+    "Strawberry___Leaf_scorch": {
+      "crop": "Strawberry",
+      "disease": "Leaf scorch",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Rice___healthy": {
-      "crop": "Rice",
-      "disease": "Healthy",
+    "Strawberry___healthy": {
+      "crop": "Strawberry",
+      "disease": "healthy",
       "type": "healthy",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Maize___Healthy": {
-      "crop": "Maize",
-      "disease": "Healthy",
-      "type": "healthy",
-      "source": "PlantVillage"
+    "Tomato___Bacterial_spot": {
+      "crop": "Tomato",
+      "disease": "Bacterial spot",
+      "type": "bacterial",
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Apple___Apple_scab": {
-      "crop": "Apple",
-      "disease": "Apple scab",
+    "Tomato___Early_blight": {
+      "crop": "Tomato",
+      "disease": "Early blight",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Apple___healthy": {
-      "crop": "Apple",
-      "disease": "Healthy",
-      "type": "healthy",
-      "source": "PlantVillage"
-    },
-    "Mango___Anthracnose": {
-      "crop": "Mango",
-      "disease": "Anthracnose",
+    "Tomato___Late_blight": {
+      "crop": "Tomato",
+      "disease": "Late blight",
       "type": "fungal",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     },
-    "Mango___healthy": {
-      "crop": "Mango",
-      "disease": "Healthy",
+    "Tomato___Leaf_Mold": {
+      "crop": "Tomato",
+      "disease": "Leaf Mold",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "crop": "Tomato",
+      "disease": "Septoria leaf spot",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "crop": "Tomato",
+      "disease": "Spider mites Two-spotted spider mite",
+      "type": "pest",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___Target_Spot": {
+      "crop": "Tomato",
+      "disease": "Target Spot",
+      "type": "fungal",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "crop": "Tomato",
+      "disease": "Tomato Yellow Leaf Curl Virus",
+      "type": "viral",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "crop": "Tomato",
+      "disease": "Tomato mosaic virus",
+      "type": "viral",
+      "source": "PlantVillage via CropGuard (MIT)"
+    },
+    "Tomato___healthy": {
+      "crop": "Tomato",
+      "disease": "healthy",
       "type": "healthy",
-      "source": "PlantVillage"
+      "source": "PlantVillage via CropGuard (MIT)"
     }
   },
   "unknown_label": "Unknown",

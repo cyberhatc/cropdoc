@@ -11,14 +11,17 @@ import "../models/scan_result.dart";
 
 /// Detection service: on-device TFLite first (offline), server re-check when online.
 ///
-/// Bundled model: assets/model.tflite (224x224 NHWC float32 input,
-/// (pixel - 127.5) / 127.5 normalization, 15 outputs — see assets/Labels.txt).
-/// Source/licence note lives in models/model_card.md. If the model fails to
-/// load, [scan] falls back to a clearly-labelled "unsure" stub (never guesses).
+/// Bundled model: assets/model.tflite — EfficientNet-B0, 38 PlantVillage classes,
+/// [1,224,224,3] float32 input, output [1,38] (order in assets/Labels.txt).
+/// IMPORTANT: feed RAW pixels in [0,255] — this model's Keras Rescaling +
+/// Normalization layers are baked in; external scaling destroys accuracy
+/// (upstream README "Key Fix"). Source/licence: models/model_card.md.
+/// If the model fails to load, [scan] falls back to a clearly-labelled
+/// "unsure" stub (never guesses).
 class DetectionService {
   static const String modelAsset = "assets/model.tflite";
   static const String labelsAsset = "assets/Labels.txt";
-  static const String modelVersion = "v1-demo-15class";
+  static const String modelVersion = "v2-efficientnetb0-38class";
 
   /// Below this confidence the app says "I'm not sure" instead of guessing.
   static const double unsureThreshold = 0.40;
@@ -50,10 +53,11 @@ class DetectionService {
     _interpreter = await tfl.Interpreter.fromAsset(modelAsset);
   }
 
-  /// "Tomato Late Blight" -> "Tomato___Late_blight"; "Pepper Bell Healthy" ->
-  /// "Pepper_Bell___healthy" (matches kb/diseases file naming).
+  /// Labels.txt already holds final ids ("Tomato___Late_blight"); older
+  /// display-name labels ("Tomato Late Blight") are converted for safety.
   static String labelToId(String raw) {
     final trimmed = raw.trim();
+    if (trimmed.contains("___")) return trimmed;
     String crop;
     String disease;
     if (trimmed.startsWith("Pepper Bell ")) {
@@ -82,16 +86,24 @@ class DetectionService {
 
       final decoded = img.decodeImage(imageBytes);
       if (decoded == null) throw StateError("could not decode image");
-      final resized = img.copyResize(decoded, width: 224, height: 224);
+      // Bilinear to match training-time tf.image resize (default nearest
+      // neighbour aliasing measurably shifts borderline predictions).
+      final resized = img.copyResize(
+        decoded,
+        width: 224,
+        height: 224,
+        interpolation: img.Interpolation.linear,
+      );
 
       final input = Float32List(1 * 224 * 224 * 3);
       var i = 0;
       for (var y = 0; y < 224; y++) {
         for (var x = 0; x < 224; x++) {
           final pixel = resized.getPixel(x, y);
-          input[i++] = (pixel.r - 127.5) / 127.5;
-          input[i++] = (pixel.g - 127.5) / 127.5;
-          input[i++] = (pixel.b - 127.5) / 127.5;
+          // RAW [0,255]: normalization is baked into this model (see class doc).
+          input[i++] = pixel.r.toDouble();
+          input[i++] = pixel.g.toDouble();
+          input[i++] = pixel.b.toDouble();
         }
       }
 

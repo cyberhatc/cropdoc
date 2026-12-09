@@ -1,24 +1,45 @@
 import "package:flutter/material.dart";
 
-/// Offline crop guide: diseases the bundled model can detect (see
-/// assets/Labels.txt), grouped by crop. Full advice lives in kb/diseases/*.yaml.
+/// Offline crop guide: every crop/disease the bundled 38-class model detects
+/// (see assets/Labels.txt + models/model_card.md), grouped by crop.
 class CropGuideScreen extends StatelessWidget {
   const CropGuideScreen({super.key});
 
   static const Map<String, List<String>> _guide = {
-    "Pepper Bell": ["Bacterial Spot", "Healthy"],
-    "Potato": ["Early Blight", "Healthy", "Late Blight"],
-    "Tomato": [
-      "Bacterial Spot",
-      "Early Blight",
+    "Apple": ["Apple scab", "Black rot", "Cedar apple rust", "Healthy"],
+    "Blueberry": ["Healthy"],
+    "Cherry": ["Powdery mildew", "Healthy"],
+    "Corn (Maize)": [
+      "Cercospora leaf spot / Gray leaf spot",
+      "Common rust",
+      "Northern Leaf Blight",
       "Healthy",
-      "Late Blight",
+    ],
+    "Grape": [
+      "Black rot",
+      "Esca (Black Measles)",
+      "Leaf blight (Isariopsis Leaf Spot)",
+      "Healthy",
+    ],
+    "Orange": ["Haunglongbing (Citrus greening)"],
+    "Peach": ["Bacterial spot", "Healthy"],
+    "Pepper Bell": ["Bacterial spot", "Healthy"],
+    "Potato": ["Early blight", "Late blight", "Healthy"],
+    "Raspberry": ["Healthy"],
+    "Soybean": ["Healthy"],
+    "Squash": ["Powdery mildew"],
+    "Strawberry": ["Leaf scorch", "Healthy"],
+    "Tomato": [
+      "Bacterial spot",
+      "Early blight",
+      "Late blight",
       "Leaf Mold",
-      "Septoria Leaf Spot",
-      "Spotted Spider Mites",
+      "Septoria leaf spot",
+      "Spider mites (Two-spotted spider mite)",
       "Target Spot",
-      "Mosaic Virus",
-      "Yellow Leaf Curl Virus",
+      "Tomato Yellow Leaf Curl Virus",
+      "Tomato mosaic virus",
+      "Healthy",
     ],
   };
 
@@ -56,8 +77,10 @@ class CropGuideScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(24.0),
             child: Text(
-              "Supported crops: Pepper Bell, Potato, Tomato. "
-              "More crops are added as the model is retrained on field data.",
+              "Supported crops (14): Apple, Blueberry, Cherry, Corn, Grape, "
+              "Orange, Peach, Pepper Bell, Potato, Raspberry, Soybean, Squash, "
+              "Strawberry, Tomato — 38 classes total. Lab-trained model: field "
+              "accuracy is lower; always confirm serious cases with an expert.",
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ),

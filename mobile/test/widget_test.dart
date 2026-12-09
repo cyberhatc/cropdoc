@@ -36,15 +36,16 @@ void main() {
     await tester.tap(find.text("Crop Guide"));
     await tester.pumpAndSettle();
 
-    expect(find.text("Pepper Bell"), findsOneWidget);
-    expect(find.text("Potato"), findsOneWidget);
-    expect(find.text("Late Blight"), findsOneWidget);
+    expect(find.text("Apple"), findsOneWidget);
+    expect(find.text("Apple scab"), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.scrollUntilVisible(find.text("Tomato"), 300);
     await tester.pumpAndSettle();
 
     expect(find.text("Tomato"), findsOneWidget);
-    expect(find.text("Late Blight"), findsOneWidget);
+    await tester.scrollUntilVisible(find.text("Late blight"), 200);
+    await tester.pumpAndSettle();
+    expect(find.text("Late blight"), findsWidgets);
   });
 
   testWidgets("Unsure result shows I'm not sure + disclaimer",
