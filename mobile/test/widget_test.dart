@@ -6,6 +6,13 @@ import "package:cropdoc/models/scan_result.dart";
 import "package:cropdoc/screens/result_screen.dart";
 
 void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2400);
+    view.devicePixelRatio = 1.0;
+  });
+
   testWidgets("CropDocApp renders HomeScreen with all actions",
       (WidgetTester tester) async {
     await tester.pumpWidget(const CropDocApp());
@@ -43,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Tomato"), findsOneWidget);
-    await tester.scrollUntilVisible(find.text("Late blight"), 200);
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
     await tester.pumpAndSettle();
     expect(find.text("Late blight"), findsWidgets);
   });

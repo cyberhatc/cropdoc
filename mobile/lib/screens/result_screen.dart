@@ -3,6 +3,7 @@ import "dart:typed_data";
 
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
+import "package:url_launcher/url_launcher.dart";
 
 import "../models/scan_result.dart";
 import "../services/history_service.dart";
@@ -10,6 +11,7 @@ import "../services/pdf_service.dart";
 import "../services/tts_service.dart";
 import "../widgets/advice_card.dart";
 import "../widgets/grad_cam_overlay.dart";
+import "camera_screen.dart";
 
 /// Result screen: scanned photo, disease name, confidence bar, unsure handling,
 /// advice card, and actions (read aloud / save / share PDF / feedback).
@@ -48,6 +50,40 @@ class _ResultScreenState extends State<ResultScreen> {
     if (confidence >= 0.7) return Colors.green;
     if (confidence >= 0.4) return Colors.amber;
     return Colors.red;
+  }
+
+  String get _cropDisplay {
+    final crop = _topLabel.contains("___") ? _topLabel.split("___").first : _topLabel;
+    return crop.replaceAll("_", " ").replaceAll(",", "");
+  }
+
+  ({String label, Color bg, Color fg}) get _severity {
+    final l = _topLabel.toLowerCase();
+    if (l.endsWith("healthy")) {
+      return (label: "Severity: Low", bg: const Color(0xFFE8F5E9), fg: const Color(0xFF2E7D32));
+    }
+    if (l.contains("late_blight") || l.contains("virus") || l.contains("haunglongbing")) {
+      return (label: "Severity: High", bg: const Color(0xFFFFEBEE), fg: const Color(0xFFC62828));
+    }
+    return (label: "Severity: Medium", bg: const Color(0xFFFFF3E0), fg: const Color(0xFFE65100));
+  }
+
+  Future<void> _callHelpline() async {
+    final uri = Uri.parse("tel:18001801551");
+    try {
+      if (!await launchUrl(uri)) {
+        _snack("Could not open dialer — Kisan Call Centre: 1800-180-1551");
+      }
+    } catch (_) {
+      _snack("Could not open dialer — Kisan Call Centre: 1800-180-1551");
+    }
+  }
+
+  void _retake() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const CameraScreen()),
+    );
   }
 
   void _snack(String message) {
@@ -168,6 +204,22 @@ class _ResultScreenState extends State<ResultScreen> {
                   "Retake the photo closer to one leaf in good light, or consult an agriculture officer.",
                   textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: _retake,
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text("Retake Photo"),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  "Tips: one leaf fills the frame • daylight, no shadow • 15–20 cm away • tap to focus",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
                 if (widget.result.predictions.length > 1) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -182,6 +234,28 @@ class _ResultScreenState extends State<ResultScreen> {
                   pretty(_topLabel),
                   style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Chip(
+                      avatar: const Icon(Icons.eco, size: 16, color: Color(0xFF2E7D32)),
+                      label: Text(_cropDisplay,
+                          style: const TextStyle(
+                              color: Color(0xFF1B5E20), fontWeight: FontWeight.w600)),
+                      backgroundColor: const Color(0xFFE8F5E9),
+                      side: BorderSide.none,
+                    ),
+                    const SizedBox(width: 8),
+                    Chip(
+                      avatar: Icon(Icons.speed, size: 16, color: _severity.fg),
+                      label: Text(_severity.label,
+                          style: TextStyle(color: _severity.fg, fontWeight: FontWeight.w600)),
+                      backgroundColor: _severity.bg,
+                      side: BorderSide.none,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 const Text("Confidence", textAlign: TextAlign.center),
@@ -209,6 +283,22 @@ class _ResultScreenState extends State<ResultScreen> {
               ],
               const SizedBox(height: 24),
               AdviceCard(result: widget.result),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE3F2E1),
+                    child: Icon(Icons.support_agent, color: Color(0xFF2E7D32)),
+                  ),
+                  title: const Text("Talk to an agriculture expert",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text("Kisan Call Centre — 1800-180-1551 (free)"),
+                  trailing: FilledButton(
+                    onPressed: _callHelpline,
+                    child: const Text("Call"),
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 "Model: ${widget.result.modelVersion}",

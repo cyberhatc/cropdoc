@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "../models/scan_result.dart";
 import "../services/history_service.dart";
 import "../widgets/history_tile.dart";
+import "camera_screen.dart";
 import "result_screen.dart";
 
 /// Local scan history backed by SQLite (sqflite). Tap an entry to reopen it.
@@ -56,13 +57,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
           }
           final items = snapshot.data ?? const <ScanResult>[];
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24.0),
-                child: Text(
-                  "No scans yet.\nTap \"Scan Plant\" on the home screen to scan your first leaf.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16),
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.history, size: 72, color: Color(0xFFA5D6A7)),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "No scans yet",
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      "Scan your first leaf and the result will be saved here — "
+                      "even without internet.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton.icon(
+                      onPressed: () => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CameraScreen()),
+                      ),
+                      icon: const Icon(Icons.camera_alt),
+                      label: const Text("Scan Plant"),
+                    ),
+                  ],
                 ),
               ),
             );
