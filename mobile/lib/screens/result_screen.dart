@@ -2,6 +2,7 @@ import "dart:convert";
 import "dart:typed_data";
 
 import "package:flutter/material.dart";
+import "package:flutter/services.dart" show rootBundle;
 import "package:http/http.dart" as http;
 import "package:url_launcher/url_launcher.dart";
 
@@ -93,11 +94,23 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   Future<void> _readAloud() async {
-    final text = widget.result.unsure
-        ? "I am not sure. Retake the photo closer to one leaf in good light, "
-            "or consult an agriculture officer."
-        : "This is ${pretty(_topLabel)}, confidence "
+    var text = widget.result.unsure
+        ? "I am not sure which plant or disease this is. Retake the photo closer "
+            "to one leaf in good light, or consult an agriculture officer."
+        : "Plant: $_cropDisplay. This is ${pretty(_topLabel)}, confidence "
             "${(_topConfidence * 100).toStringAsFixed(0)} percent.";
+    try {
+      final raw = await rootBundle.loadString("assets/disease_management.json");
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final entry = decoded[_topLabel] as Map<String, dynamic>?;
+      final mgmt = entry?["management"];
+      if (mgmt is List && mgmt.isNotEmpty) {
+        final bullets = mgmt.take(3).map((e) => e.toString()).join(". ");
+        text += " Recommendations: $bullets.";
+      }
+    } catch (_) {
+      // Advice is on screen anyway; voice is best-effort.
+    }
     await _tts.speak(text);
   }
 
@@ -191,6 +204,47 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
+              // Plant identification card — which plant, and its health status.
+              Card(
+                color: const Color(0xFFE8F5E9),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Color(0xFF2E7D32),
+                        child: Icon(Icons.eco, color: Colors.white, size: 26),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text("PLANT IDENTIFIED",
+                                style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: Colors.black54, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 2),
+                            Text(
+                              _topLabel == "Unknown" ? "Unknown plant" : _cropDisplay,
+                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.result.unsure
+                                  ? "Not sure — photo unclear, retake advised"
+                                  : _topLabel.toLowerCase().endsWith("healthy")
+                                      ? "Healthy — no disease detected"
+                                      : "Diseased — see recommended treatment below",
+                              style: const TextStyle(fontSize: 13, color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               if (widget.result.unsure) ...[
                 const Icon(Icons.help_outline, size: 64, color: Colors.amber),
                 const SizedBox(height: 12),
@@ -222,12 +276,12 @@ class _ResultScreenState extends State<ResultScreen> {
                 ),
                 if (widget.result.predictions.length > 1) ...[
                   const SizedBox(height: 12),
-                  Text(
-                    "Closest guess: ${pretty(_topLabel)} "
-                    "(${(_topConfidence * 100).toStringAsFixed(1)}%)",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.grey),
-                  ),
+                  const Text("Closest matches:", textAlign: TextAlign.center),
+                  for (final p in widget.result.predictions)
+                    Text(
+                      "${pretty(p.label)} (${(p.confidence * 100).toStringAsFixed(1)}%)",
+                      textAlign: TextAlign.center,
+                    ),
                 ],
               ] else ...[
                 Text(

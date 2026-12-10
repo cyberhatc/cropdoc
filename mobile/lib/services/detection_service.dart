@@ -140,27 +140,38 @@ class DetectionService {
     }
   }
 
+  /// Normalize a crop name for matching: "Corn (maize)" / "Corn_(maize)" /
+  /// "Pepper, bell" / "Pepper Bell" all collapse consistently.
+  static String _normCrop(String s) => s
+      .replaceAll("(", "")
+      .replaceAll(")", "")
+      .replaceAll(",", "")
+      .replaceAll("_", " ")
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r"\s+"), "_");
+
   ScanResult _toResult(List<double> scores, List<int> order, String? cropHint) {
+    var ranked = order;
+    // Crop selector: restrict ranking to the chosen crop when the model is
+    // reasonably confident within it (improves accuracy by removing
+    // cross-crop confusions, spec v2). Falls back to global ranking.
+    if (cropHint != null && cropHint.isNotEmpty && cropHint != "Auto") {
+      final hint = _normCrop(cropHint);
+      final restricted = [
+        for (var i = 0; i < _labels.length; i++)
+          if (_normCrop(labelToId(_labels[i]).split("___").first) == hint) i
+      ]..sort((a, b) => scores[b].compareTo(scores[a]));
+      if (restricted.isNotEmpty && scores[restricted.first] >= unsureThreshold) {
+        ranked = restricted;
+      }
+    }
     final predictions = <Prediction>[];
-    for (var k = 0; k < order.length && k < 3; k++) {
-      final idx = order[k];
+    for (var k = 0; k < ranked.length && k < 3; k++) {
+      final idx = ranked[k];
       predictions.add(
         Prediction(label: labelToId(_labels[idx]), confidence: scores[idx]),
       );
-    }
-    // Crop hint (v2): if user picked a crop, prefer the top prediction of
-    // that crop when it is reasonably confident.
-    if (cropHint != null && cropHint.isNotEmpty) {
-      final hintId = cropHint.replaceAll(" ", "_");
-      for (var idx = 0; idx < _labels.length; idx++) {
-        final id = labelToId(_labels[idx]);
-        if (id.startsWith("${hintId}___") && scores[idx] >= unsureThreshold) {
-          predictions
-            ..clear()
-            ..add(Prediction(label: id, confidence: scores[idx]));
-          break;
-        }
-      }
     }
     final top = predictions.first.confidence;
     return ScanResult(

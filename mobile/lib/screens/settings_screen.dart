@@ -1,4 +1,7 @@
+import "dart:convert";
+
 import "package:flutter/material.dart";
+import "package:http/http.dart" as http;
 
 import "../services/detection_service.dart";
 
@@ -15,6 +18,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _language = "English";
   bool _largeText = false;
   bool _shareForImprovement = false;
+  bool _checkingUpdate = false;
+
+  Future<void> _checkForUpdate() async {
+    setState(() => _checkingUpdate = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final res = await http
+          .get(Uri.parse("http://10.0.2.2:8000/api/v1/model/latest"))
+          .timeout(const Duration(seconds: 5));
+      if (res.statusCode == 200) {
+        final body = jsonDecode(res.body) as Map<String, dynamic>;
+        final latest = body["version"]?.toString() ?? "unknown";
+        messenger.showSnackBar(SnackBar(
+          content: Text(latest == DetectionService.modelVersion
+              ? "You're up to date (${DetectionService.modelVersion})"
+              : "Newer model available: $latest (yours: ${DetectionService.modelVersion})"),
+        ));
+      } else {
+        messenger.showSnackBar(const SnackBar(content: Text("Could not check for updates right now.")));
+      }
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text("Offline — update check failed. Your bundled model still works.")));
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,23 +101,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Text("About",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Card(
+          Card(
             child: Column(
               children: [
-                ListTile(
+                const ListTile(
                   leading: Icon(Icons.smart_toy_outlined),
                   title: Text("Model"),
                   subtitle: Text(DetectionService.modelVersion),
                 ),
-                ListTile(
+                const ListTile(
                   leading: Icon(Icons.eco_outlined),
                   title: Text("Supported crops"),
                   subtitle: Text("14 crops · 38 diseases (Apple → Tomato)"),
                 ),
-                ListTile(
+                const ListTile(
                   leading: Icon(Icons.info_outline),
                   title: Text("Version"),
                   subtitle: Text("CropDoc 0.1.0"),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.system_update),
+                  title: const Text("Model update"),
+                  subtitle: const Text("Check the server for a newer model"),
+                  trailing: _checkingUpdate
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : TextButton(
+                          onPressed: _checkForUpdate,
+                          child: const Text("Check now"),
+                        ),
                 ),
               ],
             ),
