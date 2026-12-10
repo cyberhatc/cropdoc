@@ -33,6 +33,123 @@ class _ResultScreenState extends State<ResultScreen> {
   final HistoryService _history = HistoryService();
   final PdfService _pdf = PdfService();
   bool _busy = false;
+  List<String> _planSteps = const [];
+  final Set<int> _planDone = {};
+  String? _trendText;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlanAndTrend();
+  }
+
+  Future<List<String>> _defaultSteps() async {
+    try {
+      final raw = await rootBundle.loadString("assets/disease_management.json");
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final entry = decoded[_topLabel] as Map<String, dynamic>?;
+      final mgmt = entry?["management"];
+      if (mgmt is List && mgmt.isNotEmpty) {
+        return mgmt.take(6).map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+    return const [
+      "Remove and destroy infected leaves (do not compost)",
+      "Water at the base in the morning; keep leaves dry",
+      "Improve spacing and airflow around plants",
+      "Re-scan this plant in 3–5 days to check recovery",
+    ];
+  }
+
+  Future<void> _loadPlanAndTrend() async {
+    // Recovery plan (persisted per scan; local fallback when DB unavailable).
+    try {
+      final plan = await _history.getPlan(widget.result.scanId);
+      if (plan != null) {
+        if (mounted) {
+          setState(() {
+            _planSteps = plan.steps;
+            _planDone
+              ..clear()
+              ..addAll(plan.done);
+          });
+        }
+      } else {
+        final steps = await _defaultSteps();
+        await _history.savePlan(widget.result.scanId, steps);
+        if (mounted) setState(() => _planSteps = steps);
+      }
+    } catch (_) {
+      final steps = await _defaultSteps();
+      if (mounted) setState(() => _planSteps = steps);
+    }
+    // Trend vs previous scan of the same crop.
+    try {
+      final all = await _history.getAll();
+      ScanResult? prev;
+      for (final r in all) {
+        if (r.scanId == widget.result.scanId) continue;
+        final crop = r.predictions.isNotEmpty
+            ? r.predictions.first.label.split("___").first
+            : "";
+        if (crop == _topLabel.split("___").first) {
+          prev = r;
+          break;
+        }
+      }
+      if (prev != null && mounted) {
+        final p = prev;
+        final days = DateTime.now().difference(p.timestamp).inDays;
+        final when = days <= 0 ? "today" : days == 1 ? "yesterday" : "$days days ago";
+        final prevConf = p.predictions.isNotEmpty ? p.predictions.first.confidence : 0.0;
+        final prevLabel = p.predictions.isNotEmpty ? pretty(p.predictions.first.label) : "Unknown";
+        setState(() {
+          _trendText =
+              "Last scan ($when): $prevLabel "
+              "${(prevConf * 100).toStringAsFixed(0)}% → now ${(_topConfidence * 100).toStringAsFixed(0)}%";
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleStep(int index, bool done) async {
+    setState(() => done ? _planDone.add(index) : _planDone.remove(index));
+    try {
+      await _history.setStepDone(widget.result.scanId, index, done);
+    } catch (_) {}
+  }
+
+  List<String> get _careTips {
+    final l = _topLabel.toLowerCase();
+    if (l.endsWith("healthy")) {
+      return const [
+        "Water at the base in the morning",
+        "Mulch around the plant to retain moisture",
+        "Feed with balanced fertilizer based on a soil test (ask KVK)",
+        "Check leaves weekly for new spots",
+      ];
+    }
+    if (l.contains("virus") || l.contains("mites")) {
+      return const [
+        "Control sap-sucking insects (aphids/whitefly) that spread virus",
+        "Remove infected plants promptly — do not compost",
+        "Wash hands and tools after handling diseased plants",
+      ];
+    }
+    if (l.contains("bacterial")) {
+      return const [
+        "Disinfect pruning tools between plants",
+        "Avoid touching wet foliage; work when plants are dry",
+        "Remove infected debris from the field",
+      ];
+    }
+    return const [
+      "Water at the base in the morning — keep leaves dry",
+      "Improve spacing and airflow between plants",
+      "Remove fallen infected leaves from the soil",
+      "Mulch to stop rain splash onto leaves",
+    ];
+  }
 
   String get _topLabel =>
       widget.result.predictions.isNotEmpty
@@ -237,6 +354,25 @@ class _ResultScreenState extends State<ResultScreen> {
                                       : "Diseased — see recommended treatment below",
                               style: const TextStyle(fontSize: 13, color: Colors.black54),
                             ),
+                            if (widget.result.cropPredictions.length > 1)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  "Crop match: ${widget.result.cropPredictions.map((p) => "${p.label} ${(p.confidence * 100).toStringAsFixed(0)}%").join(" · ")}",
+                                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                                ),
+                              ),
+                            if (_trendText != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  _trendText!,
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2E7D32)),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -337,6 +473,97 @@ class _ResultScreenState extends State<ResultScreen> {
               ],
               const SizedBox(height: 24),
               AdviceCard(result: widget.result),
+              const SizedBox(height: 12),
+              // Recovery plan: persisted checklist built from the same real
+              // management steps shown above.
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.checklist, color: Color(0xFF2E7D32)),
+                          SizedBox(width: 8),
+                          Text("My recovery plan",
+                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      const Text("Tick steps off as you do them — saved on this phone. Re-scan in 3–5 days to check progress.",
+                          style: TextStyle(fontSize: 12, color: Colors.black54)),
+                      const SizedBox(height: 10),
+                      if (_planSteps.isEmpty)
+                        const Text("Loading plan…")
+                      else ...[
+                        LinearProgressIndicator(
+                          value: _planSteps.isEmpty
+                              ? 0
+                              : _planDone.length / _planSteps.length,
+                          minHeight: 8,
+                          backgroundColor: Colors.grey.shade200,
+                          color: const Color(0xFF2E7D32),
+                        ),
+                        const SizedBox(height: 4),
+                        Text("${_planDone.length} of ${_planSteps.length} steps done",
+                            style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                        for (var i = 0; i < _planSteps.length; i++)
+                          CheckboxListTile(
+                            dense: true,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: _planDone.contains(i),
+                            activeColor: const Color(0xFF2E7D32),
+                            title: Text(
+                              _planSteps[i],
+                              style: TextStyle(
+                                fontSize: 14,
+                                decoration: _planDone.contains(i)
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
+                            ),
+                            onChanged: (v) => _toggleStep(i, v ?? false),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Everyday care tips for recovery (general agronomy by type).
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.energy_savings_leaf, color: Color(0xFF2E7D32)),
+                          SizedBox(width: 8),
+                          Text("Care tips to help it recover",
+                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      for (final tip in _careTips)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.check_circle_outline,
+                                  size: 18, color: Color(0xFF2E7D32)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(tip, style: const TextStyle(fontSize: 14))),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
               Card(
                 child: ListTile(

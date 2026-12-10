@@ -11,7 +11,7 @@ class HistoryService {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       join(dir, "cropdoc_history.db"),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute(
           "CREATE TABLE scans ("
@@ -24,9 +24,74 @@ class HistoryService {
           "advice_summary TEXT, "
           "created_at INTEGER)",
         );
+        await _createPlanTable(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createPlanTable(db);
       },
     );
     return _db!;
+  }
+
+  Future<void> _createPlanTable(Database db) async {
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS plan_tasks ("
+      "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+      "scan_id TEXT, "
+      "step_index INTEGER, "
+      "step_text TEXT, "
+      "done INTEGER)",
+    );
+  }
+
+  /// Saves a recovery plan for a scan once (existing progress is kept).
+  Future<void> savePlan(String scanId, List<String> steps) async {
+    final db = await _init();
+    final existing = await db.query(
+      "plan_tasks",
+      where: "scan_id = ?",
+      whereArgs: [scanId],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) return;
+    final batch = db.batch();
+    for (var i = 0; i < steps.length; i++) {
+      batch.insert("plan_tasks", {
+        "scan_id": scanId,
+        "step_index": i,
+        "step_text": steps[i],
+        "done": 0,
+      });
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<({List<String> steps, Set<int> done})?> getPlan(String scanId) async {
+    final db = await _init();
+    final rows = await db.query(
+      "plan_tasks",
+      where: "scan_id = ?",
+      whereArgs: [scanId],
+      orderBy: "step_index ASC",
+    );
+    if (rows.isEmpty) return null;
+    return (
+      steps: rows.map((r) => r["step_text"]?.toString() ?? "").toList(),
+      done: {
+        for (final r in rows)
+          if (r["done"] == 1) (r["step_index"] as int? ?? 0),
+      },
+    );
+  }
+
+  Future<void> setStepDone(String scanId, int index, bool done) async {
+    final db = await _init();
+    await db.update(
+      "plan_tasks",
+      {"done": done ? 1 : 0},
+      where: "scan_id = ? AND step_index = ?",
+      whereArgs: [scanId, index],
+    );
   }
 
   Future<List<ScanResult>> getAll() async {

@@ -112,11 +112,26 @@ class _AdviceCardState extends State<AdviceCard> {
     "sulphur", "copper", "spray", "chlorothalonil", "mancozeb", "captan",
     "myclobutanil", "mefenoxam", "strobilurin", "triazole", "propiconazole",
     "tebuconazole", "neem", "soap", "imidacloprid", "emamectin",
+    "bordeaux", "herbicide", "metalaxyl", "azoxystrobin", "difenoconazole",
+    "hexaconazole", "carbendazim", "thiram", "fosetyl", "pyrethrin",
   ];
 
   bool _isMedicine(String bullet) {
     final l = bullet.toLowerCase();
     return _medicineKeywords.any(l.contains);
+  }
+
+  /// Active-ingredient chips extracted verbatim from parentheticals in the
+  /// source bullet, e.g. "(mefenoxam, chlorothalonil)" -> [mefenoxam, chlorothalonil].
+  List<String> _ingredientsOf(String bullet) {
+    final out = <String>[];
+    for (final m in RegExp(r"\(([^)]+)\)").allMatches(bullet)) {
+      for (final part in m.group(1)!.split(",")) {
+        final t = part.trim();
+        if (t.isNotEmpty && t.length <= 40) out.add(t);
+      }
+    }
+    return out;
   }
 
   @override
@@ -178,13 +193,39 @@ class _AdviceCardState extends State<AdviceCard> {
                       ],
                     ),
                   ),
+              if (medicines.isEmpty && !healthy && _loaded)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8E1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFFE082)),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.science, size: 18, color: Color(0xFFEF6C00)),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "No pesticide recommendation in the bundled knowledge base for "
+                          "this disease. Do not spray blindly — ask your KVK / agriculture "
+                          "officer what is approved locally.",
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (medicines.isNotEmpty && !healthy) ...[
                 const SizedBox(height: 4),
                 const Row(
                   children: [
                     Icon(Icons.science, size: 18, color: Color(0xFFEF6C00)),
                     SizedBox(width: 6),
-                    Text("Recommended medicines",
+                    Text("Which pesticide to use",
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -202,12 +243,36 @@ class _AdviceCardState extends State<AdviceCard> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFFFFE082)),
                     ),
-                    child: Row(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.medical_services, size: 18, color: Color(0xFFEF6C00)),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(med, style: const TextStyle(fontSize: 14))),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.medical_services, size: 18, color: Color(0xFFEF6C00)),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(med, style: const TextStyle(fontSize: 14))),
+                          ],
+                        ),
+                        if (_ingredientsOf(med).isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final ing in _ingredientsOf(med))
+                                Chip(
+                                  label: Text(ing),
+                                  backgroundColor: const Color(0xFFFFECB3),
+                                  side: const BorderSide(color: Color(0xFFFFD54F)),
+                                  labelStyle: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFFE65100)),
+                                ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),

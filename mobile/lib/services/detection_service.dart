@@ -95,38 +95,17 @@ class DetectionService {
         interpolation: img.Interpolation.linear,
       );
 
-      final input = Float32List(1 * 224 * 224 * 3);
-      var i = 0;
-      for (var y = 0; y < 224; y++) {
-        for (var x = 0; x < 224; x++) {
-          final pixel = resized.getPixel(x, y);
-          // RAW [0,255]: normalization is baked into this model (see class doc).
-          input[i++] = pixel.r.toDouble();
-          input[i++] = pixel.g.toDouble();
-          input[i++] = pixel.b.toDouble();
-        }
-      }
-
-      final output = Float32List(_labels.length).reshape([1, _labels.length]);
-      // Must pass a rank-4 nested list: a flat list makes tflite_flutter
-      // resize the input tensor to rank-1 and the model's PAD op fails.
-      interpreter.run(input.reshape([1, 224, 224, 3]), output);
-      final scores = (output[0] as List).cast<num>();
+      // Flip-TTA: average probabilities over the original and horizontally
+      // flipped image. Verified in Python: fixes borderline disease swaps
+      // (e.g. corn rust) and lowers confidence on wrong guesses.
+      final probs = _average(
+        _runOnce(interpreter, resized),
+        _runOnce(interpreter, img.flipHorizontal(resized)),
+      );
 
       final order = List<int>.generate(_labels.length, (idx) => idx)
-        ..sort((a, b) => scores[b].compareTo(scores[a]));
-
-      var topScore = scores[order.first].toDouble();
-      // Models trained with softmax already output probabilities; guard anyway.
-      if (topScore < 0 || topScore > 1) {
-        var sum = 0.0;
-        for (final s in scores) {
-          sum += math.exp(s.toDouble());
-        }
-        final probs = scores.map((s) => math.exp(s.toDouble()) / sum).toList();
-        return _toResult(probs, order, cropHint);
-      }
-      return _toResult(scores.map((s) => s.toDouble()).toList(), order, cropHint);
+        ..sort((a, b) => probs[b].compareTo(probs[a]));
+      return _toResult(probs, order, cropHint);
     } catch (e) {
       debugPrint("CropDoc detection fallback (stub): $e");
       final label = (cropHint != null && cropHint.isNotEmpty) ? cropHint : "Unknown";
@@ -138,6 +117,54 @@ class DetectionService {
         timestamp: DateTime.now(),
       );
     }
+  }
+
+  List<double> _runOnce(tfl.Interpreter interpreter, img.Image image) {
+    final input = Float32List(1 * 224 * 224 * 3);
+    var i = 0;
+    for (var y = 0; y < 224; y++) {
+      for (var x = 0; x < 224; x++) {
+        final pixel = image.getPixel(x, y);
+        // RAW [0,255]: normalization is baked into this model (see class doc).
+        input[i++] = pixel.r.toDouble();
+        input[i++] = pixel.g.toDouble();
+        input[i++] = pixel.b.toDouble();
+      }
+    }
+    final output = Float32List(_labels.length).reshape([1, _labels.length]);
+    // Must pass a rank-4 nested list: a flat list makes tflite_flutter
+    // resize the input tensor to rank-1 and the model's PAD op fails.
+    interpreter.run(input.reshape([1, 224, 224, 3]), output);
+    final scores = (output[0] as List).cast<num>().map((e) => e.toDouble()).toList();
+    var top = scores.reduce(math.max);
+    if (top < 0 || top > 1) {
+      var sum = 0.0;
+      for (final s in scores) {
+        sum += math.exp(s);
+      }
+      return scores.map((s) => math.exp(s) / sum).toList();
+    }
+    return scores;
+  }
+
+  List<double> _average(List<double> a, List<double> b) =>
+      [for (var i = 0; i < a.length; i++) (a[i] + b[i]) / 2];
+
+  /// Aggregate class probabilities per crop for transparent plant ID.
+  List<Prediction> _cropDistribution(List<double> scores) {
+    final sums = <String, double>{};
+    for (var i = 0; i < _labels.length; i++) {
+      final id = labelToId(_labels[i]);
+      final crop = id.contains("___") ? id.split("___").first : id;
+      final display = crop.replaceAll("_", " ").replaceAll(",", "").trim();
+      sums[display] = (sums[display] ?? 0) + scores[i];
+    }
+    final entries = sums.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return [
+      for (final e in entries.take(3))
+        Prediction(label: e.key, confidence: e.value.clamp(0.0, 1.0)),
+    ];
   }
 
   /// Normalize a crop name for matching: "Corn (maize)" / "Corn_(maize)" /
@@ -178,6 +205,7 @@ class DetectionService {
       scanId: "local-${DateTime.now().millisecondsSinceEpoch}",
       unsure: top < unsureThreshold,
       predictions: predictions,
+      cropPredictions: _cropDistribution(scores),
       modelVersion: modelVersion,
       timestamp: DateTime.now(),
     );
